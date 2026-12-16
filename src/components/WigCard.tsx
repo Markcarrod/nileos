@@ -45,9 +45,16 @@ export function WigCard({ wig, isCampaignOpen = true }: WigCardProps) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-serif text-2xl font-semibold text-[#111111]">
-          {wig.name}
-        </h3>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-serif text-2xl font-semibold text-[#111111]">
+            {wig.name}
+          </h3>
+          {wig.price_worth && (
+            <span className="shrink-0 rounded-full border border-[#C8A24A]/60 bg-[#FAF6F0] px-3 py-1 text-xs font-bold text-[#16654B]">
+              Worth {wig.price_worth}
+            </span>
+          )}
+        </div>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#111111]/70">
           {wig.description}
         </p>

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS wigs (
   length TEXT NOT NULL,
   texture TEXT NOT NULL,
   color TEXT NOT NULL,
+  price_worth TEXT DEFAULT '$350',
   lace_type TEXT NOT NULL DEFAULT '13x4 HD Transparent Lace',
   image_url TEXT NOT NULL,
   quantity_available INTEGER NOT NULL DEFAULT 5 CHECK (quantity_available >= 0),

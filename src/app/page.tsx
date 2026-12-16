@@ -97,7 +97,7 @@ async function WigsShowcase() {
 
   return (
     <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {wigs.slice(0, 6).map((wig) => (
+      {wigs.map((wig) => (
         <WigCard key={wig.id} wig={wig} isCampaignOpen={status.isOpen} />
       ))}
     </div>
@@ -149,9 +149,8 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111111]/75 sm:text-lg">
-                Discover double-drawn 100% virgin Bone Straight crowns and
-                invisible HD lace units tailored for women who wear confidence
-                like a second skin.
+                Discover double-drawn 100% virgin crowns and invisible HD lace
+                units tailored for women who wear confidence like a second skin.
               </p>
 
               <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
@@ -262,14 +261,14 @@ export default function HomePage() {
                 Signature Lookbook
               </p>
               <h2 className="mt-2 font-serif text-3xl font-semibold text-[#111111] sm:text-4xl">
-                Featured Bone Straight Crowns
+                Signature HD Lace Crowns
               </h2>
             </div>
             <Link
               href="/collection"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#16654B] hover:underline"
             >
-              View all 12 styles <ArrowRight className="h-4 w-4" />
+              View Full Collection <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 

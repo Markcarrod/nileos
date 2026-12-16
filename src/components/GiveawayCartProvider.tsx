@@ -116,7 +116,7 @@ export function GiveawayCartProvider({ children }: { children: React.ReactNode }
   const enterHref =
     items.length > 0
       ? `/enter?wigs=${items.map((i) => i.id).join(",")}`
-      : "/giveaway";
+      : "/collection";
 
   return (
     <GiveawayCartContext.Provider
@@ -263,15 +263,15 @@ export function GiveawayCartProvider({ children }: { children: React.ReactNode }
                     No Styles Tagged Yet
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-[#111111]/65">
-                    Browse our 12 Bone Straight styles to tag up to 3 lookbook
-                    preferences for your creator seeding box.
+                    Browse our 3 signature styles to tag preferences for your
+                    creator seeding box.
                   </p>
                   <Link
-                    href="/giveaway"
+                    href="/collection"
                     onClick={() => setDrawerOpen(false)}
                     className="mt-5 inline-block rounded-full bg-[#16654B] px-5 py-2.5 text-xs font-semibold text-[#FAF6F0]"
                   >
-                    Browse 12 Bone Straight Wigs
+                    Browse Signature Wigs
                   </Link>
                 </div>
               ) : (

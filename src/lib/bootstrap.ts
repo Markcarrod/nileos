@@ -3,9 +3,24 @@ import { DEFAULT_WIGS } from "./data";
 import { hashPassword } from "./security";
 
 declare global {
-  var __nqDbBootstrapped: boolean | undefined;
-  var __nqDbBootstrapPromise: Promise<void> | undefined;
+  var __nqDbBootstrappedV3: boolean | undefined;
+  var __nqDbBootstrapPromiseV3: Promise<void> | undefined;
 }
+
+const RETIRED_PLACEHOLDER_SLUGS = [
+  "oasis-chestnut-bone-straight-bob-14",
+  "sahara-obsidian-bone-straight-28",
+  "gilded-emerald-balayage-straight-22",
+  "royal-obsidian-bone-straight-30",
+  "pharaoh-mocha-bone-straight-18",
+  "solstice-caramel-bone-straight-26",
+  "velvet-noir-blunt-bob-12",
+  "luxor-cinnamon-bone-straight-20",
+  "emerald-starlight-bone-straight-24",
+  "oasis-chestnut-silk-bob",
+  "sahara-deep-wave",
+  "gilded-emerald-highlight",
+];
 
 const BOOTSTRAP_SQL = `
 CREATE TABLE IF NOT EXISTS admin_users (
@@ -26,6 +41,7 @@ CREATE TABLE IF NOT EXISTS wigs (
   length TEXT NOT NULL,
   texture TEXT NOT NULL,
   color TEXT NOT NULL,
+  price_worth TEXT,
   lace_type TEXT NOT NULL DEFAULT '13x4 HD Transparent Lace',
   image_url TEXT NOT NULL,
   quantity_available INTEGER NOT NULL DEFAULT 5 CHECK (quantity_available >= 0),
@@ -128,6 +144,7 @@ ALTER TABLE entries ADD COLUMN IF NOT EXISTS agreed_zero_cost_pickup BOOLEAN NOT
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS agreed_wig_care BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS agreed_pickup_readiness BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS agreed_payout_release BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE wigs ADD COLUMN IF NOT EXISTS price_worth TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_entries_status ON entries(status);
 CREATE INDEX IF NOT EXISTS idx_entries_wig_id ON entries(wig_id);
@@ -184,10 +201,10 @@ export function hasDatabaseConfigured(): boolean {
 
 export async function ensureDatabaseReady(): Promise<void> {
   if (!hasDatabaseConfigured()) return;
-  if (globalThis.__nqDbBootstrapped) return;
+  if (globalThis.__nqDbBootstrappedV3) return;
 
-  if (!globalThis.__nqDbBootstrapPromise) {
-    globalThis.__nqDbBootstrapPromise = (async () => {
+  if (!globalThis.__nqDbBootstrapPromiseV3) {
+    globalThis.__nqDbBootstrapPromiseV3 = (async () => {
       await query(BOOTSTRAP_SQL);
 
       await query(
@@ -203,29 +220,55 @@ export async function ensureDatabaseReady(): Promise<void> {
          ON CONFLICT (id) DO NOTHING`
       );
 
-      for (const wig of DEFAULT_WIGS) {
-        await query(
-          `INSERT INTO wigs (
-             slug, name, description, length, texture, color, lace_type,
-             image_url, quantity_available, is_active, sort_order
-           )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-           ON CONFLICT (slug) DO NOTHING`,
-          [
-            wig.slug,
-            wig.name,
-            wig.description,
-            wig.length,
-            wig.texture,
-            wig.color,
-            wig.lace_type,
-            wig.image_url,
-            wig.quantity_available,
-            wig.is_active,
-            wig.sort_order,
-          ]
-        );
+      // Remove retired placeholder wigs 4–12 (while preserving wigs 1–3 and any custom wigs added later)
+      await query(
+        `DELETE FROM wigs w
+         WHERE w.slug = ANY($1::text[])
+           AND NOT EXISTS (SELECT 1 FROM entries e WHERE e.wig_id = w.id)
+           AND NOT EXISTS (SELECT 1 FROM entry_wigs ew WHERE ew.wig_id = w.id)`,
+        [RETIRED_PLACEHOLDER_SLUGS]
+      );
+      await query(
+        `UPDATE wigs SET is_active = FALSE WHERE slug = ANY($1::text[])`,
+        [RETIRED_PLACEHOLDER_SLUGS]
+      );
+
+      // Seed the initial 3 wigs only if the wigs table is empty
+      const existingCountRes = await query<{ cnt: number }>(
+        "SELECT COUNT(*)::int AS cnt FROM wigs WHERE is_active = TRUE"
+      );
+      if ((existingCountRes.rows[0]?.cnt || 0) === 0) {
+        for (const wig of DEFAULT_WIGS) {
+          await query(
+            `INSERT INTO wigs (
+               slug, name, description, length, texture, color, price_worth, lace_type,
+               image_url, quantity_available, is_active, sort_order
+             )
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+             ON CONFLICT (slug) DO NOTHING`,
+            [
+              wig.slug,
+              wig.name,
+              wig.description,
+              wig.length,
+              wig.texture,
+              wig.color,
+              wig.price_worth || "$350",
+              wig.lace_type,
+              wig.image_url,
+              wig.quantity_available,
+              wig.is_active,
+              wig.sort_order,
+            ]
+          );
+        }
       }
+
+      // Populate initial price_worth only where still NULL
+      await query(`UPDATE wigs SET price_worth = '$380' WHERE sort_order = 1 AND price_worth IS NULL`);
+      await query(`UPDATE wigs SET price_worth = '$340' WHERE sort_order = 2 AND price_worth IS NULL`);
+      await query(`UPDATE wigs SET price_worth = '$50' WHERE sort_order = 3 AND price_worth IS NULL`);
+      await query(`UPDATE wigs SET price_worth = '$350' WHERE price_worth IS NULL`);
 
       const seedEmail = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
       const seedPassword = process.env.ADMIN_SEED_PASSWORD;
@@ -241,12 +284,12 @@ export async function ensureDatabaseReady(): Promise<void> {
         );
       }
 
-      globalThis.__nqDbBootstrapped = true;
+      globalThis.__nqDbBootstrappedV3 = true;
     })().catch((err) => {
-      globalThis.__nqDbBootstrapPromise = undefined;
+      globalThis.__nqDbBootstrapPromiseV3 = undefined;
       throw err;
     });
   }
 
-  await globalThis.__nqDbBootstrapPromise;
+  await globalThis.__nqDbBootstrapPromiseV3;
 }

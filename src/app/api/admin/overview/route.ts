@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/bootstrap";
 import { getCampaignSettings } from "@/lib/data";
 
 export async function GET() {
@@ -8,6 +9,8 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  await ensureDatabaseReady();
 
   const [statsRes, wigsRes, refStatsRes, campaign, logsRes] = await Promise.all([
     query<{
@@ -30,12 +33,13 @@ export async function GET() {
     query(`
       SELECT
         w.id, w.slug, w.name, w.description, w.length, w.texture, w.color,
-        w.lace_type, w.image_url, w.quantity_available, w.is_active, w.sort_order,
+        w.price_worth, w.lace_type, w.image_url, w.quantity_available, w.is_active, w.sort_order,
         COUNT(ew.id)::int AS entry_count,
         COUNT(e.id) FILTER (WHERE e.status IN ('approved', 'shipped', 'delivered'))::int AS approved_count
       FROM wigs w
       LEFT JOIN entry_wigs ew ON ew.wig_id = w.id
       LEFT JOIN entries e ON e.id = ew.entry_id
+      WHERE w.is_active = TRUE
       GROUP BY w.id
       ORDER BY w.sort_order ASC, w.id ASC
     `),

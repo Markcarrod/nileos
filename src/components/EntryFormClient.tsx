@@ -137,12 +137,23 @@ export function EntryFormClient({
       .then(
         (data: {
           valid?: boolean;
+          alreadySubmitted?: boolean;
+          applicationStatus?: string;
           code?: string;
           creatorName?: string | null;
           creatorEmail?: string | null;
           error?: string;
         }) => {
           if (!active) return;
+          if (data.alreadySubmitted) {
+            const params = new URLSearchParams({
+              code: data.code || initialRefCode,
+              fromRef: "1",
+              state: data.applicationStatus || "under_review",
+            });
+            router.replace(`/track?${params.toString()}`);
+            return;
+          }
           if (data.valid && data.code) {
             setVerifiedCode(data.code);
             if (data.creatorName) {
@@ -169,7 +180,7 @@ export function EntryFormClient({
     return () => {
       active = false;
     };
-  }, [initialRefCode]);
+  }, [initialRefCode, router]);
 
   async function handleVerifyCode(e: React.FormEvent) {
     e.preventDefault();
@@ -188,11 +199,23 @@ export function EntryFormClient({
       });
       const data = (await res.json()) as {
         valid?: boolean;
+        alreadySubmitted?: boolean;
+        applicationStatus?: string;
         code?: string;
         creatorName?: string | null;
         creatorEmail?: string | null;
         error?: string;
       };
+
+      if (data.alreadySubmitted) {
+        const params = new URLSearchParams({
+          code: data.code || refInput.trim().toUpperCase(),
+          fromRef: "1",
+          state: data.applicationStatus || "under_review",
+        });
+        router.push(`/track?${params.toString()}`);
+        return;
+      }
 
       if (!res.ok || !data.valid || !data.code) {
         setRefError(

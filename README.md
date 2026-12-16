@@ -31,7 +31,7 @@ Open **Settings → Environment Variables** in Vercel and add:
 
 ### Step 4: Redeploy (Auto-Initializes Database)
 - Trigger a deploy in Vercel.
-- **Zero manual SQL required**: On the first request to `/api/admin/login` (or any API route), `ensureDatabaseReady()` (`src/lib/bootstrap.ts`) automatically creates all Postgres tables, seeds the 12 default Bone Straight styles, sets default campaign dates, and creates your admin user from `ADMIN_SEED_EMAIL` + `ADMIN_SEED_PASSWORD`.
+- **Zero manual SQL required**: On the first request to `/api/admin/login` (or any API route), `ensureDatabaseReady()` (`src/lib/bootstrap.ts`) automatically creates all Postgres tables, seeds the 3 signature wigs, sets default campaign dates, and creates your admin user from `ADMIN_SEED_EMAIL` + `ADMIN_SEED_PASSWORD`.
 - *(Optional CLI alternative)*: You can also run `npm run db:seed` anytime against `DATABASE_URL`.
 
 ---
@@ -49,7 +49,7 @@ Open **Settings → Environment Variables** in Vercel and add:
    - Click **Manage** on any creator to view all 5 sections of their form (social links, street address, landmark, dispatch rider phone, Option A vs. Option B reward, bank details for Option B, 5-day turnaround, and usage rights).
    - Change status to **Approved** or **Not Approved** (or select multiple rows for **Bulk Approve** / **Bulk Reject**).
    - Add your **Styling Brief / Note**, **Logistics / Dispatch Company**, **Tracking Number**, and **Track Your Package Link (Courier URL)**, then click **Save & Notify User**.
-4. **Upload Wig Photos (`Manage 12 Wigs` Tab)**:
-   - Click **Edit Wig & Stock** on any collection card → click **Upload New Photo** to upload a JPEG/PNG/WebP image directly to **Vercel Blob**, edit descriptions/lengths/stock, and save.
+4. **Upload Wig Photos & Add Future Wigs (`Manage Wigs` Tab)**:
+   - Click **Edit Wig & Stock** on any of the 3 wigs (or **+ Add New Wig** to expand the catalog later) → click **Upload New Photo** to upload a JPEG/PNG/WebP image, adjust stock/descriptions, and save.
 5. **Control Campaign Window (`Campaign Dates` Tab)**:
    - Set opening/closing dates or toggle **Pause** to open/close submissions automatically.

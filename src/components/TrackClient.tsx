@@ -71,9 +71,13 @@ function getStepIndex(status: EntryStatus): number {
 export function TrackClient({
   initialCode = "",
   initialEmail = "",
+  redirectedFromRef = false,
+  redirectedState = "",
 }: {
   initialCode?: string;
   initialEmail?: string;
+  redirectedFromRef?: boolean;
+  redirectedState?: string;
 }) {
   const [trackingCode, setTrackingCode] = useState(initialCode);
   const [email, setEmail] = useState(initialEmail);
@@ -135,6 +139,56 @@ export function TrackClient({
 
   return (
     <div className="mx-auto max-w-3xl">
+      {redirectedFromRef && !entry && (
+        <div
+          className={`mb-6 rounded-3xl border p-5 shadow-sm ${
+            redirectedState === "approved" ||
+            redirectedState === "shipped" ||
+            redirectedState === "delivered"
+              ? "border-[#16654B] bg-[#16654B] text-[#FAF6F0]"
+              : "border-[#C8A24A] bg-[#FAF6F0] text-[#111111]"
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            {redirectedState === "approved" ||
+            redirectedState === "shipped" ||
+            redirectedState === "delivered" ? (
+              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF37]" />
+            ) : (
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#16654B]" />
+            )}
+            <div>
+              <h2 className="font-serif text-xl font-semibold">
+                {redirectedState === "approved" ||
+                redirectedState === "shipped" ||
+                redirectedState === "delivered"
+                  ? "Your Application Has Been Approved!"
+                  : redirectedState === "not_approved"
+                    ? "Application Decision Ready"
+                    : "This Reference Code Application Is In Progress"}
+              </h2>
+              <p
+                className={`mt-1 text-xs leading-relaxed sm:text-sm ${
+                  redirectedState === "approved" ||
+                  redirectedState === "shipped" ||
+                  redirectedState === "delivered"
+                    ? "text-[#FAF6F0]/90"
+                    : "text-[#111111]/75"
+                }`}
+              >
+                {redirectedState === "approved" ||
+                redirectedState === "shipped" ||
+                redirectedState === "delivered"
+                  ? "Your Reference Code has already been submitted and approved! Enter the email address you applied with below to unlock your styling brief and live package tracking link."
+                  : redirectedState === "not_approved"
+                    ? "An application has already been submitted with this Reference Code. Enter your email address below to view your status details."
+                    : "An application has already been submitted with this Reference Code and is currently under 24-hour review. Enter your email address below to view your live status timeline."}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="rounded-3xl border border-[#C8A24A]/35 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#16654B]">
           Creator Collaboration &amp; Seeding Portal
@@ -143,10 +197,9 @@ export function TrackClient({
           Check Approval &amp; Track Seeding Package
         </h1>
         <p className="mt-2 text-sm text-[#111111]/70">
-          Enter your unique Tracking ID (e.g.{" "}
-          <code className="font-mono">NQ-COLLAB-7K3F9Q</code>) and the email
-          address used on your form. Approvals are updated within{" "}
-          <strong>24 hours</strong>.
+          Enter your <strong>Tracking ID</strong> or{" "}
+          <strong>Reference Code</strong> and the email address used on your
+          form. Approvals are updated within <strong>24 hours</strong>.
         </p>
 
         {error && (
@@ -159,7 +212,7 @@ export function TrackClient({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#111111]/75">
-                Tracking ID *
+                Tracking ID or Reference Code *
               </label>
               <input
                 type="text"

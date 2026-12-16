@@ -28,9 +28,21 @@ export function CampaignReferenceWidget({ isOpen }: { isOpen: boolean }) {
       });
       const data = (await res.json()) as {
         valid?: boolean;
+        alreadySubmitted?: boolean;
+        applicationStatus?: string;
         code?: string;
         error?: string;
       };
+
+      if (data.alreadySubmitted) {
+        const params = new URLSearchParams({
+          code: data.code || trimmed,
+          fromRef: "1",
+          state: data.applicationStatus || "under_review",
+        });
+        router.push(`/track?${params.toString()}`);
+        return;
+      }
 
       if (!res.ok || !data.valid || !data.code) {
         setError(

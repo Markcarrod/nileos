@@ -24,11 +24,11 @@ async function CollectionContent() {
           Nile &amp; Quill Beauty · Signature Lookbook
         </p>
         <h1 className="mt-3 font-serif text-3xl font-semibold sm:text-5xl">
-          Bone Straight HD Lace Collection
+          Signature HD Lace Collection
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#FAF6F0]/85 sm:text-base">
-          Explore our 12 signature 100% virgin Bone Straight styles. Invited
-          creators can tag up to 3 reference styles below or unlock the{" "}
+          Explore our {wigs.length} signature 100% virgin HD lace styles. Invited
+          creators can tag style preferences below or unlock the{" "}
           <strong>Creator Collaboration &amp; Wig Seeding Form</strong> directly
           with their Reference Code.
         </p>

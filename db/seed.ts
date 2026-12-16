@@ -32,10 +32,10 @@ async function main() {
     await query(
       `
       INSERT INTO wigs (
-        slug, name, description, length, texture, color, lace_type,
+        slug, name, description, length, texture, color, price_worth, lace_type,
         image_url, quantity_available, is_active, sort_order
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       ON CONFLICT (slug) DO NOTHING
       `,
       [
@@ -45,6 +45,7 @@ async function main() {
         wig.length,
         wig.texture,
         wig.color,
+        wig.price_worth || "$350",
         wig.lace_type,
         wig.image_url,
         wig.quantity_available,

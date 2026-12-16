@@ -98,13 +98,22 @@ export async function POST(request: Request) {
   }
 
   if (refCode.times_used >= refCode.max_uses) {
-    return NextResponse.json(
-      {
-        valid: false,
-        error: "This reference code has already been redeemed.",
-      },
-      { status: 409 }
+    const entryStatusRes = await query<{ status: string }>(
+      `SELECT status
+       FROM entries
+       WHERE reference_code = $1
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [normalized]
     );
+    const applicationStatus = entryStatusRes.rows[0]?.status || "under_review";
+
+    return NextResponse.json({
+      valid: false,
+      alreadySubmitted: true,
+      code: refCode.code,
+      applicationStatus,
+    });
   }
 
   return NextResponse.json({

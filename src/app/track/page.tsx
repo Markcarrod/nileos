@@ -6,13 +6,20 @@ import { TrackClient } from "@/components/TrackClient";
 async function TrackContent({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string; email?: string }>;
+  searchParams: Promise<{
+    code?: string;
+    email?: string;
+    fromRef?: string;
+    state?: string;
+  }>;
 }) {
   const params = await searchParams;
   return (
     <TrackClient
       initialCode={params.code?.toUpperCase() || ""}
       initialEmail={params.email || ""}
+      redirectedFromRef={params.fromRef === "1"}
+      redirectedState={params.state || ""}
     />
   );
 }
@@ -20,7 +27,12 @@ async function TrackContent({
 export default function TrackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string; email?: string }>;
+  searchParams: Promise<{
+    code?: string;
+    email?: string;
+    fromRef?: string;
+    state?: string;
+  }>;
 }) {
   return (
     <div className="flex min-h-screen flex-col">

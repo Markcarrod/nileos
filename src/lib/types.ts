@@ -23,6 +23,7 @@ export interface Wig {
   length: string;
   texture: string;
   color: string;
+  price_worth?: string | null;
   lace_type: string;
   image_url: string;
   quantity_available: number;
@@ -62,6 +63,7 @@ export interface EntryWigSummary {
   length: string;
   texture: string;
   color: string;
+  price_worth?: string | null;
 }
 
 export interface GiveawayEntry {

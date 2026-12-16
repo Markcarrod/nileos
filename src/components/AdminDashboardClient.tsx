@@ -11,6 +11,7 @@ import {
   KeyRound,
   LogOut,
   Package,
+  Plus,
   Search,
   Sparkles,
   Upload,
@@ -330,33 +331,41 @@ export function AdminDashboardClient({
       const newUrl = data.url;
       setEditingWig((prev) => (prev ? { ...prev, image_url: newUrl } : null));
 
-      // Auto-persist the new image immediately so it reflects even before closing
-      const saveRes = await fetch(`/api/admin/wigs/${currentWigSnapshot.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: currentWigSnapshot.name,
-          description: currentWigSnapshot.description,
-          length: currentWigSnapshot.length,
-          texture: currentWigSnapshot.texture,
-          color: currentWigSnapshot.color,
-          lace_type: currentWigSnapshot.lace_type,
-          image_url: newUrl,
-          quantity_available: currentWigSnapshot.quantity_available,
-          is_active: currentWigSnapshot.is_active,
-        }),
-      });
-
-      if (saveRes.ok) {
-        await loadOverview();
-        setWigModalMsg({
-          type: "ok",
-          text: "New photo uploaded and saved! Preview updated above.",
+      // Auto-persist the new image immediately if editing an existing wig
+      if (currentWigSnapshot.id > 0) {
+        const saveRes = await fetch(`/api/admin/wigs/${currentWigSnapshot.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: currentWigSnapshot.name,
+            description: currentWigSnapshot.description,
+            length: currentWigSnapshot.length,
+            texture: currentWigSnapshot.texture,
+            color: currentWigSnapshot.color,
+            price_worth: currentWigSnapshot.price_worth || "$350",
+            lace_type: currentWigSnapshot.lace_type,
+            image_url: newUrl,
+            quantity_available: currentWigSnapshot.quantity_available,
+            is_active: currentWigSnapshot.is_active,
+          }),
         });
+
+        if (saveRes.ok) {
+          await loadOverview();
+          setWigModalMsg({
+            type: "ok",
+            text: "New photo uploaded and saved! Preview updated above.",
+          });
+        } else {
+          setWigModalMsg({
+            type: "ok",
+            text: "Photo uploaded! Click Save Wig below to publish.",
+          });
+        }
       } else {
         setWigModalMsg({
           type: "ok",
-          text: "Photo uploaded! Click Save Wig below to publish.",
+          text: "Photo uploaded! Fill in the details below and click Add Wig.",
         });
       }
     } catch {
@@ -375,29 +384,39 @@ export function AdminDashboardClient({
     setSavingWig(true);
     setWigModalMsg(null);
     try {
-      const res = await fetch(`/api/admin/wigs/${editingWig.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: editingWig.name,
-          description: editingWig.description,
-          length: editingWig.length,
-          texture: editingWig.texture,
-          color: editingWig.color,
-          lace_type: editingWig.lace_type,
-          image_url: editingWig.image_url,
-          quantity_available: editingWig.quantity_available,
-          is_active: editingWig.is_active,
-        }),
-      });
+      const isCreating = editingWig.id === 0;
+      const res = await fetch(
+        isCreating ? "/api/admin/wigs" : `/api/admin/wigs/${editingWig.id}`,
+        {
+          method: isCreating ? "POST" : "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: editingWig.name,
+            description: editingWig.description,
+            length: editingWig.length,
+            texture: editingWig.texture,
+            color: editingWig.color,
+            price_worth: editingWig.price_worth || "$350",
+            lace_type: editingWig.lace_type,
+            image_url: editingWig.image_url,
+            quantity_available: editingWig.quantity_available,
+            is_active: editingWig.is_active,
+          }),
+        }
+      );
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
         setWigModalMsg({
           type: "err",
-          text: data.error || "Failed to update wig.",
+          text: data.error || "Failed to save wig.",
         });
       } else {
-        showMsg("ok", `Saved changes for ${editingWig.name}.`);
+        showMsg(
+          "ok",
+          isCreating
+            ? `Added new wig "${editingWig.name}".`
+            : `Saved changes for ${editingWig.name}.`
+        );
         setEditingWig(null);
         await loadOverview();
       }
@@ -494,7 +513,7 @@ export function AdminDashboardClient({
               icon: KeyRound,
             },
             { id: "entries", label: `Submissions (${stats.total})`, icon: Package },
-            { id: "wigs", label: "Manage 12 Wigs", icon: Sparkles },
+            { id: "wigs", label: `Manage Wigs (${wigs.length})`, icon: Sparkles },
             { id: "campaign", label: "Campaign Dates", icon: Calendar },
             { id: "audit", label: "Audit Log", icon: History },
           ] as const
@@ -618,7 +637,7 @@ export function AdminDashboardClient({
               onChange={(e) => setWigFilter(e.target.value)}
               className="rounded-xl border border-[#111111]/15 bg-white px-3 py-2.5 text-sm"
             >
-              <option value="all">All 12 Wigs</option>
+              <option value="all">All Wigs</option>
               {wigs.map((w) => (
                 <option key={w.id} value={String(w.id)}>
                   {w.name}
@@ -786,10 +805,47 @@ export function AdminDashboardClient({
         </div>
       )}
 
-      {/* TAB: MANAGE 6 WIGS */}
+      {/* TAB: MANAGE WIGS */}
       {tab === "wigs" && (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {wigs.map((wig) => (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8A24A]/30 bg-white px-5 py-4">
+            <div>
+              <h2 className="font-serif text-xl font-semibold text-[#111111]">
+                Active Collection ({wigs.length} {wigs.length === 1 ? "Wig" : "Wigs"})
+              </h2>
+              <p className="text-xs text-[#111111]/65">
+                Edit your current 3 signature wigs below, or add more styles anytime in the future.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setWigModalMsg(null);
+                setEditingWig({
+                  id: 0,
+                  slug: "",
+                  name: "",
+                  description: "",
+                  length: "20 inches",
+                  texture: "Bone Straight",
+                  color: "#1B Jet Black",
+                  price_worth: "$350",
+                  lace_type: "13x4 HD Transparent Lace",
+                  image_url: "/images/wigs/nile-crown.jpg",
+                  quantity_available: 5,
+                  is_active: true,
+                  sort_order: wigs.length + 1,
+                });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#16654B] px-4 py-2.5 text-xs font-bold text-[#FAF6F0] transition hover:bg-[#1E7D5E]"
+            >
+              <Plus className="h-4 w-4 text-[#D4AF37]" />
+              Add New Wig
+            </button>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {wigs.map((wig) => (
             <div
               key={wig.id}
               className="overflow-hidden rounded-3xl border border-[#C8A24A]/35 bg-white shadow-sm"
@@ -805,9 +861,14 @@ export function AdminDashboardClient({
                 />
               </div>
               <div className="p-5">
-                <h3 className="font-serif text-xl font-semibold text-[#111111]">
-                  {wig.name}
-                </h3>
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-serif text-xl font-semibold text-[#111111]">
+                    {wig.name}
+                  </h3>
+                  <span className="shrink-0 rounded-full border border-[#C8A24A]/50 bg-[#FAF6F0] px-2.5 py-0.5 text-xs font-bold text-[#16654B]">
+                    Worth {wig.price_worth || "$350"}
+                  </span>
+                </div>
                 <p className="mt-1 text-xs text-[#111111]/65">
                   {wig.length} · {wig.texture} · {wig.color}
                 </p>
@@ -827,6 +888,7 @@ export function AdminDashboardClient({
               </div>
             </div>
           ))}
+          </div>
         </div>
       )}
 
@@ -1159,7 +1221,9 @@ export function AdminDashboardClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#FAF6F0] pb-4">
-              <h3 className="font-serif text-2xl font-semibold">Edit Wig</h3>
+              <h3 className="font-serif text-2xl font-semibold">
+                {editingWig.id === 0 ? "Add New Wig" : "Edit Wig"}
+              </h3>
               <button
                 type="button"
                 onClick={() => setEditingWig(null)}
@@ -1267,13 +1331,85 @@ export function AdminDashboardClient({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase">Length</label>
+                  <label className="block text-xs font-semibold uppercase">
+                    Price / Worth (Value)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingWig.price_worth || ""}
+                    onChange={(e) =>
+                      setEditingWig({
+                        ...editingWig,
+                        price_worth: e.target.value,
+                      })
+                    }
+                    placeholder="e.g. $380 or $50"
+                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase">
+                    Color
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingWig.color}
+                    onChange={(e) =>
+                      setEditingWig({ ...editingWig, color: e.target.value })
+                    }
+                    placeholder="e.g. #1B Jet Black"
+                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase">
+                    Length
+                  </label>
                   <input
                     type="text"
                     required
                     value={editingWig.length}
                     onChange={(e) =>
                       setEditingWig({ ...editingWig, length: e.target.value })
+                    }
+                    placeholder="e.g. 24 inches"
+                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase">
+                    Texture
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingWig.texture}
+                    onChange={(e) =>
+                      setEditingWig({ ...editingWig, texture: e.target.value })
+                    }
+                    placeholder="e.g. Bone Straight"
+                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase">
+                    Lace Type
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingWig.lace_type}
+                    onChange={(e) =>
+                      setEditingWig({
+                        ...editingWig,
+                        lace_type: e.target.value,
+                      })
                     }
                     className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
                   />
@@ -1297,52 +1433,16 @@ export function AdminDashboardClient({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold uppercase">Texture</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingWig.texture}
-                    onChange={(e) =>
-                      setEditingWig({ ...editingWig, texture: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase">Color</label>
-                  <input
-                    type="text"
-                    required
-                    value={editingWig.color}
-                    onChange={(e) =>
-                      setEditingWig({ ...editingWig, color: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase">
-                  Lace Type
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editingWig.lace_type}
-                  onChange={(e) =>
-                    setEditingWig({ ...editingWig, lace_type: e.target.value })
-                  }
-                  className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
-                />
-              </div>
               <button
                 type="submit"
                 disabled={savingWig || uploadingImage}
                 className="w-full rounded-full bg-[#16654B] py-3 text-sm font-bold text-[#FAF6F0] disabled:opacity-60"
               >
-                {savingWig ? "Saving…" : "Save Wig"}
+                {savingWig
+                  ? "Saving…"
+                  : editingWig.id === 0
+                    ? "Add Wig"
+                    : "Save Wig"}
               </button>
             </form>
           </div>

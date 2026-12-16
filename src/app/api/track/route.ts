@@ -10,7 +10,11 @@ import {
 } from "@/lib/security";
 
 const trackSchema = z.object({
-  trackingCode: z.string().trim().min(5, "Tracking ID is required").max(40),
+  trackingCode: z
+    .string()
+    .trim()
+    .min(3, "Tracking ID or Reference Code is required")
+    .max(64),
   email: z.string().trim().email("Valid email address is required").max(180),
   turnstileToken: z.string().optional().nullable(),
   challengeToken: z.string().optional().nullable(),
@@ -104,7 +108,9 @@ export async function POST(request: Request) {
       w.length AS wig_length, w.texture AS wig_texture, w.color AS wig_color
     FROM entries e
     JOIN wigs w ON w.id = e.wig_id
-    WHERE UPPER(e.tracking_code) = $1 AND e.email_normalized = $2
+    WHERE (UPPER(e.tracking_code) = $1 OR UPPER(COALESCE(e.reference_code, '')) = $1)
+      AND e.email_normalized = $2
+    ORDER BY e.created_at DESC
     LIMIT 1
     `,
     [code, emailNormalized]
@@ -113,7 +119,10 @@ export async function POST(request: Request) {
   const entry = entryRes.rows[0];
   if (!entry) {
     return NextResponse.json(
-      { error: "No submission matched that Tracking ID and email address." },
+      {
+        error:
+          "No submission matched that Tracking ID / Reference Code and email address.",
+      },
       { status: 404 }
     );
   }
