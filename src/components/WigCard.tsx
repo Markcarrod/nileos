@@ -29,6 +29,7 @@ export function WigCard({ wig, isCampaignOpen = true }: WigCardProps) {
           alt={wig.name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          unoptimized={wig.image_url.startsWith("data:")}
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#16654B]/90 px-3 py-1 text-[11px] font-semibold text-[#FAF6F0] backdrop-blur-sm">

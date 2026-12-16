@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAdminSession } from "@/lib/auth";
 import { query } from "@/lib/db";
@@ -10,7 +11,7 @@ const wigUpdateSchema = z.object({
   texture: z.string().trim().min(2).max(80),
   color: z.string().trim().min(2).max(80),
   lace_type: z.string().trim().min(2).max(100),
-  image_url: z.string().trim().min(1).max(500),
+  image_url: z.string().trim().min(1).max(2_500_000),
   quantity_available: z.coerce.number().int().min(0).max(1000),
   is_active: z.boolean(),
 });
@@ -81,11 +82,22 @@ export async function PATCH(
     return NextResponse.json({ error: "Wig not found." }, { status: 404 });
   }
 
+  const auditPayload = {
+    ...d,
+    image_url: d.image_url.startsWith("data:")
+      ? `[inline-image:${d.image_url.length} chars]`
+      : d.image_url,
+  };
+
   await query(
     `INSERT INTO admin_audit_logs (admin_id, admin_email, action, target_type, target_id, details)
      VALUES ($1, $2, 'update_wig', 'wig', $3, $4::jsonb)`,
-    [session.adminId, session.email, String(wigId), JSON.stringify(d)]
+    [session.adminId, session.email, String(wigId), JSON.stringify(auditPayload)]
   );
+
+  revalidatePath("/");
+  revalidatePath("/collection");
+  revalidatePath("/enter");
 
   return NextResponse.json({ wig: res.rows[0] });
 }

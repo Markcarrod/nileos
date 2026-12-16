@@ -774,6 +774,7 @@ export function EntryFormClient({
                           alt={w.name}
                           fill
                           sizes="40px"
+                          unoptimized={w.image_url.startsWith("data:")}
                           className="object-cover"
                         />
                       </div>
@@ -1303,6 +1304,7 @@ export function EntryFormClient({
                         alt={wig.name}
                         fill
                         sizes="56px"
+                        unoptimized={wig.image_url.startsWith("data:")}
                         className="object-cover"
                       />
                     </div>

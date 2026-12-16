@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { put } from "@vercel/blob";
 import { getAdminSession } from "@/lib/auth";
 
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
 const MAX_BYTES = 5 * 1024 * 1024; // 5MB
 
 export async function POST(request: Request) {
@@ -11,17 +17,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json(
-      {
-        error:
-          "BLOB_READ_WRITE_TOKEN is not configured. Connect Vercel Blob or paste an image URL.",
-      },
-      { status: 503 }
-    );
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json({ error: "Invalid upload request." }, { status: 400 });
   }
 
-  const formData = await request.formData();
   const file = formData.get("file");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "No image file provided." }, { status: 400 });
@@ -29,7 +31,7 @@ export async function POST(request: Request) {
 
   if (!ALLOWED_TYPES.has(file.type)) {
     return NextResponse.json(
-      { error: "Only JPEG, PNG, and WebP images are supported." },
+      { error: "Only JPEG, PNG, WebP, and AVIF images are supported." },
       { status: 400 }
     );
   }
@@ -41,10 +43,26 @@ export async function POST(request: Request) {
     );
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-  const blob = await put(`wigs/${Date.now()}-${safeName}`, file, {
-    access: "public",
-  });
+  // Try Vercel Blob first if BLOB_READ_WRITE_TOKEN is configured
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const blob = await put(`wigs/${Date.now()}-${safeName}`, file, {
+        access: "public",
+      });
+      return NextResponse.json({ url: blob.url, storage: "vercel-blob" });
+    } catch (err) {
+      console.warn(
+        "Vercel Blob upload failed (falling back to inline data URL):",
+        err
+      );
+    }
+  }
 
-  return NextResponse.json({ url: blob.url });
+  // Automatic fallback when BLOB_READ_WRITE_TOKEN is not configured or store is private
+  const arrayBuffer = await file.arrayBuffer();
+  const base64 = Buffer.from(arrayBuffer).toString("base64");
+  const dataUrl = `data:${file.type};base64,${base64}`;
+
+  return NextResponse.json({ url: dataUrl, storage: "database" });
 }

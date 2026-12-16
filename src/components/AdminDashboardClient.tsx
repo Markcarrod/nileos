@@ -93,6 +93,10 @@ export function AdminDashboardClient({
   const [editingWig, setEditingWig] = useState<Wig | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [savingWig, setSavingWig] = useState(false);
+  const [wigModalMsg, setWigModalMsg] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
 
   // Campaign form
   const [campaignForm, setCampaignForm] = useState({
@@ -242,20 +246,124 @@ export function AdminDashboardClient({
     }
   }
 
+  async function compressImageFile(file: File): Promise<File> {
+    if (typeof window === "undefined") return file;
+    return new Promise((resolve) => {
+      const img = new window.Image();
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const maxDim = 1100;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const cleanBase = file.name.replace(/\.[^.]+$/, "") || "wig-photo";
+            resolve(
+              new File([blob], `${cleanBase}.webp`, { type: "image/webp" })
+            );
+          },
+          "image/webp",
+          0.86
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      };
+      img.src = objectUrl;
+    });
+  }
+
   async function handleWigUpload(file: File) {
     if (!editingWig) return;
+    const currentWigSnapshot = { ...editingWig };
     setUploadingImage(true);
+    setWigModalMsg(null);
+
     try {
+      const optimizedFile = await compressImageFile(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", optimizedFile);
+
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        showMsg("err", data.error || "Image upload failed.");
-      } else {
-        setEditingWig({ ...editingWig, image_url: data.url });
-        showMsg("ok", "Image uploaded to Vercel Blob.");
+      let data: { url?: string; error?: string } = {};
+      try {
+        data = (await res.json()) as { url?: string; error?: string };
+      } catch {
+        setWigModalMsg({
+          type: "err",
+          text: `Upload failed (HTTP ${res.status}). Try a smaller JPEG/PNG/WebP image.`,
+        });
+        return;
       }
+
+      if (!res.ok || !data.url) {
+        setWigModalMsg({
+          type: "err",
+          text: data.error || "Image upload failed.",
+        });
+        return;
+      }
+
+      const newUrl = data.url;
+      setEditingWig((prev) => (prev ? { ...prev, image_url: newUrl } : null));
+
+      // Auto-persist the new image immediately so it reflects even before closing
+      const saveRes = await fetch(`/api/admin/wigs/${currentWigSnapshot.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: currentWigSnapshot.name,
+          description: currentWigSnapshot.description,
+          length: currentWigSnapshot.length,
+          texture: currentWigSnapshot.texture,
+          color: currentWigSnapshot.color,
+          lace_type: currentWigSnapshot.lace_type,
+          image_url: newUrl,
+          quantity_available: currentWigSnapshot.quantity_available,
+          is_active: currentWigSnapshot.is_active,
+        }),
+      });
+
+      if (saveRes.ok) {
+        await loadOverview();
+        setWigModalMsg({
+          type: "ok",
+          text: "New photo uploaded and saved! Preview updated above.",
+        });
+      } else {
+        setWigModalMsg({
+          type: "ok",
+          text: "Photo uploaded! Click Save Wig below to publish.",
+        });
+      }
+    } catch {
+      setWigModalMsg({
+        type: "err",
+        text: "Network error uploading photo. Please try again.",
+      });
     } finally {
       setUploadingImage(false);
     }
@@ -265,6 +373,7 @@ export function AdminDashboardClient({
     e.preventDefault();
     if (!editingWig) return;
     setSavingWig(true);
+    setWigModalMsg(null);
     try {
       const res = await fetch(`/api/admin/wigs/${editingWig.id}`, {
         method: "PATCH",
@@ -283,7 +392,10 @@ export function AdminDashboardClient({
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        showMsg("err", data.error || "Failed to update wig.");
+        setWigModalMsg({
+          type: "err",
+          text: data.error || "Failed to update wig.",
+        });
       } else {
         showMsg("ok", `Saved changes for ${editingWig.name}.`);
         setEditingWig(null);
@@ -688,6 +800,7 @@ export function AdminDashboardClient({
                   alt={wig.name}
                   fill
                   sizes="33vw"
+                  unoptimized={wig.image_url.startsWith("data:")}
                   className="object-cover"
                 />
               </div>
@@ -703,7 +816,10 @@ export function AdminDashboardClient({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setEditingWig({ ...wig })}
+                  onClick={() => {
+                    setWigModalMsg(null);
+                    setEditingWig({ ...wig });
+                  }}
                   className="mt-4 w-full rounded-full bg-[#16654B] py-2.5 text-xs font-semibold text-[#FAF6F0]"
                 >
                   Edit Wig &amp; Stock
@@ -1052,7 +1168,77 @@ export function AdminDashboardClient({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <form onSubmit={saveWig} className="mt-4 space-y-3">
+
+            {wigModalMsg && (
+              <div
+                className={`mt-4 rounded-xl border px-4 py-2.5 text-xs font-medium ${
+                  wigModalMsg.type === "ok"
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+                    : "border-red-300 bg-red-50 text-red-900"
+                }`}
+              >
+                {wigModalMsg.text}
+              </div>
+            )}
+
+            <form onSubmit={saveWig} className="mt-4 space-y-3.5">
+              {/* Live Photo Preview + Upload */}
+              <div className="rounded-2xl border border-[#C8A24A]/35 bg-[#FAF6F0]/60 p-3.5">
+                <div className="flex items-center gap-4">
+                  <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-xl border border-[#C8A24A]/40 bg-[#F0E6D6]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={editingWig.image_url}
+                      alt={editingWig.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#16654B]">
+                      Wig Photo
+                    </p>
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#16654B] px-4 py-2 text-xs font-semibold text-[#FAF6F0] shadow-sm transition hover:bg-[#1E7D5E]">
+                      <Upload className="h-3.5 w-3.5 text-[#D4AF37]" />
+                      {uploadingImage ? "Uploading Photo…" : "Upload New Photo"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/avif"
+                        disabled={uploadingImage}
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = "";
+                          if (f) void handleWigUpload(f);
+                        }}
+                      />
+                    </label>
+                    <p className="text-[11px] text-[#111111]/60">
+                      JPEG, PNG, or WebP. Saves &amp; updates preview automatically.
+                    </p>
+                  </div>
+                </div>
+
+                {!editingWig.image_url.startsWith("data:") && (
+                  <div className="mt-3">
+                    <label className="block text-[11px] font-semibold uppercase text-[#111111]/65">
+                      Or Paste Image URL
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editingWig.image_url}
+                      onChange={(e) =>
+                        setEditingWig({
+                          ...editingWig,
+                          image_url: e.target.value,
+                        })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#111111]/20 bg-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                )}
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold uppercase">Name</label>
                 <input
@@ -1111,37 +1297,50 @@ export function AdminDashboardClient({
                   />
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase">Texture</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingWig.texture}
+                    onChange={(e) =>
+                      setEditingWig({ ...editingWig, texture: e.target.value })
+                    }
+                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase">Color</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingWig.color}
+                    onChange={(e) =>
+                      setEditingWig({ ...editingWig, color: e.target.value })
+                    }
+                    className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
               <div>
                 <label className="block text-xs font-semibold uppercase">
-                  Image URL or Upload to Vercel Blob
+                  Lace Type
                 </label>
                 <input
                   type="text"
                   required
-                  value={editingWig.image_url}
+                  value={editingWig.lace_type}
                   onChange={(e) =>
-                    setEditingWig({ ...editingWig, image_url: e.target.value })
+                    setEditingWig({ ...editingWig, lace_type: e.target.value })
                   }
                   className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
                 />
-                <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#16654B] px-4 py-1.5 text-xs font-semibold text-[#16654B]">
-                  <Upload className="h-3.5 w-3.5" />
-                  {uploadingImage ? "Uploading…" : "Upload New Photo"}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) void handleWigUpload(f);
-                    }}
-                  />
-                </label>
               </div>
               <button
                 type="submit"
-                disabled={savingWig}
-                className="w-full rounded-full bg-[#16654B] py-3 text-sm font-bold text-[#FAF6F0]"
+                disabled={savingWig || uploadingImage}
+                className="w-full rounded-full bg-[#16654B] py-3 text-sm font-bold text-[#FAF6F0] disabled:opacity-60"
               >
                 {savingWig ? "Saving…" : "Save Wig"}
               </button>

@@ -173,6 +173,7 @@ export function GiveawayCartProvider({ children }: { children: React.ReactNode }
                         alt={item.name}
                         fill
                         sizes="48px"
+                        unoptimized={item.image_url.startsWith("data:")}
                         className="object-cover"
                       />
                     </div>
@@ -286,6 +287,7 @@ export function GiveawayCartProvider({ children }: { children: React.ReactNode }
                           alt={item.name}
                           fill
                           sizes="56px"
+                          unoptimized={item.image_url.startsWith("data:")}
                           className="object-cover"
                         />
                       </div>

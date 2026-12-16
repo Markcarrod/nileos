@@ -367,6 +367,7 @@ export function TrackClient({
                         alt={w.name}
                         fill
                         sizes="64px"
+                        unoptimized={w.imageUrl.startsWith("data:")}
                         className="object-cover"
                       />
                     </div>
