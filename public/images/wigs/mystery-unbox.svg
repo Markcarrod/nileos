@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="emeraldBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B7A5B"/>
+      <stop offset="55%" stop-color="#16654B"/>
+      <stop offset="100%" stop-color="#0E4432"/>
+    </linearGradient>
+    <linearGradient id="goldFoil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5DF98"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#A67E22"/>
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#emeraldBg)"/>
+  <rect width="800" height="1000" fill="url(#centerGlow)"/>
+
+  <!-- Editorial double border -->
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="url(#goldFoil)" stroke-width="2" stroke-opacity="0.65"/>
+  <rect x="42" y="42" width="716" height="916" fill="none" stroke="url(#goldFoil)" stroke-width="0.8" stroke-dasharray="6 10" stroke-opacity="0.5"/>
+
+  <!-- Luxury Gift Box Illustration -->
+  <g transform="translate(400, 420)">
+    <!-- Box Base -->
+    <rect x="-150" y="-20" width="300" height="210" rx="16" fill="#FAF6F0" stroke="url(#goldFoil)" stroke-width="4"/>
+    <!-- Vertical Ribbon -->
+    <rect x="-24" y="-20" width="48" height="210" fill="url(#goldFoil)"/>
+    <!-- Horizontal Ribbon -->
+    <rect x="-150" y="62" width="300" height="36" fill="url(#goldFoil)" fill-opacity="0.85"/>
+    <!-- Box Lid -->
+    <rect x="-168" y="-76" width="336" height="62" rx="12" fill="#FFFFFF" stroke="url(#goldFoil)" stroke-width="4"/>
+    <rect x="-28" y="-76" width="56" height="62" fill="url(#goldFoil)"/>
+    <!-- Silk Bow -->
+    <path d="M0,-76 C-45,-145 -125,-135 -105,-86 C-92,-58 -35,-70 0,-76 Z" fill="url(#goldFoil)"/>
+    <path d="M0,-76 C45,-145 125,-135 105,-86 C92,-58 35,-70 0,-76 Z" fill="url(#goldFoil)"/>
+    <circle cx="0" cy="-78" r="18" fill="#FAF6F0" stroke="url(#goldFoil)" stroke-width="4"/>
+
+    <!-- Mystery Question Emblem -->
+    <circle cx="0" cy="80" r="46" fill="#16654B" stroke="url(#goldFoil)" stroke-width="3"/>
+    <text x="0" y="98" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="bold" fill="#F5DF98">?</text>
+  </g>
+
+  <!-- Sparkle accents -->
+  <path d="M180,210 L185,225 L200,230 L185,235 L180,250 L175,235 L160,230 L175,225 Z" fill="#F5DF98" fill-opacity="0.8"/>
+  <path d="M625,240 L629,252 L641,256 L629,260 L625,272 L621,260 L609,256 L621,252 Z" fill="#F5DF98" fill-opacity="0.75"/>
+  <path d="M610,650 L614,662 L626,666 L614,670 L610,682 L606,670 L594,666 L606,662 Z" fill="#F5DF98" fill-opacity="0.7"/>
+
+  <!-- Typography -->
+  <text x="400" y="155" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" letter-spacing="5" fill="#F5DF98" font-weight="700">AUTO-INCLUDED BONUS · WORTH $50</text>
+  <text x="400" y="765" text-anchor="middle" font-family="Georgia, serif" font-size="36" letter-spacing="4" fill="#FAF6F0" font-weight="700">MYSTERY UNBOXING WIG</text>
+  <text x="400" y="810" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" letter-spacing="3.5" fill="#F5DF98" font-weight="600">NEED UNBOXING TO SEE THE STYLE</text>
+  <text x="400" y="852" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" letter-spacing="1.5" fill="#FAF6F0" fill-opacity="0.82">Included in Every 3-Wig Seeding Box</text>
+</svg>

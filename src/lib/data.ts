@@ -44,7 +44,7 @@ export const DEFAULT_WIGS: Wig[] = [
     length: "20 inches",
     texture: "Body Wave",
     color: "#1 Jet Black",
-    price_worth: "$50",
+    price_worth: "$360",
     lace_type: "5x5 HD Closure Glueless",
     image_url: "/images/wigs/kemet-honey.svg",
     quantity_available: 4,
@@ -52,6 +52,18 @@ export const DEFAULT_WIGS: Wig[] = [
     sort_order: 3,
   },
 ];
+
+export const DEFAULT_MYSTERY_WIG = {
+  name: "Mystery $50 Wig (Need Unboxing to See)",
+  shortName: "Mystery $50 Unboxing Wig",
+  description:
+    "Automatically included as the 3rd wig in every creator seeding box. Sealed surprise style — need unboxing on camera to see!",
+  length: "Surprise Length",
+  texture: "Need Unboxing to See",
+  color: "Surprise Shade",
+  price_worth: "$50",
+  image_url: "/images/wigs/mystery-unbox.svg",
+} as const;
 
 export const DEFAULT_CAMPAIGN: CampaignSettings = {
   id: 1,

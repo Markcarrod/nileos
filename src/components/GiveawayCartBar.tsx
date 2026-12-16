@@ -24,10 +24,10 @@ export function GiveawayCartBar() {
           </span>
           <div>
             <p className="text-xs font-bold text-white sm:text-sm">
-              {items.length} / {MAX_WIG_PICKS} Selected
+              {items.length}/{MAX_WIG_PICKS} Luxury Picks + $50 Unbox Wig
             </p>
             <p className="text-[11px] text-[#D4AF37] underline">
-              View Bag
+              View 3-Wig Seeding Box
             </p>
           </div>
         </button>

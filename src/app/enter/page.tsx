@@ -24,7 +24,7 @@ async function EnterContent({
       : [];
   const validIds = Array.from(
     new Set(rawIds.filter((id) => wigs.some((w) => w.id === id)))
-  ).slice(0, 3);
+  ).slice(0, 2);
 
   const initialRefCode = (params.ref || params.code || "").trim().toUpperCase();
   const status = getCampaignStatus(campaign);

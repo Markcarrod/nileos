@@ -705,7 +705,7 @@ export function AdminDashboardClient({
                   </th>
                   <th className="p-4">Entry ID</th>
                   <th className="p-4">Applicant</th>
-                  <th className="p-4">Selected Wigs (Max 3)</th>
+                  <th className="p-4">Selected Wigs (2 Picks + $50 Unbox)</th>
                   <th className="p-4">Status &amp; Logistics</th>
                   <th className="p-4 text-right">Action</th>
                 </tr>

@@ -7,7 +7,9 @@ import {
   Award,
   CheckCircle2,
   Crown,
+  Gift,
   KeyRound,
+  Lock,
   ShieldCheck,
   Sparkles,
   Truck,
@@ -20,7 +22,12 @@ import { WigCard } from "@/components/WigCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { GiveawayCartBar } from "@/components/GiveawayCartBar";
 import { CampaignReferenceWidget } from "@/components/CampaignReferenceWidget";
-import { getCampaignSettings, getCampaignStatus, getPublicWigs } from "@/lib/data";
+import {
+  DEFAULT_MYSTERY_WIG,
+  getCampaignSettings,
+  getCampaignStatus,
+  getPublicWigs,
+} from "@/lib/data";
 
 async function CampaignPortalSection() {
   await connection();
@@ -96,10 +103,45 @@ async function WigsShowcase() {
   const status = getCampaignStatus(campaign);
 
   return (
-    <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {wigs.map((wig) => (
-        <WigCard key={wig.id} wig={wig} isCampaignOpen={status.isOpen} />
-      ))}
+    <div className="mt-10 space-y-8">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {wigs.map((wig) => (
+          <WigCard key={wig.id} wig={wig} isCampaignOpen={status.isOpen} />
+        ))}
+      </div>
+
+      {/* Auto-Included $50 Mystery Unboxing Banner */}
+      <div className="overflow-hidden rounded-3xl border border-[#C8A24A]/55 bg-gradient-to-r from-[#16654B] via-[#1B7658] to-[#12523D] p-6 text-[#FAF6F0] shadow-md sm:p-8">
+        <div className="flex flex-col items-center gap-6 sm:flex-row">
+          <div className="relative h-32 w-26 shrink-0 overflow-hidden rounded-2xl border border-[#D4AF37]/50 bg-[#0E4432]">
+            <Image
+              src={DEFAULT_MYSTERY_WIG.image_url}
+              alt={DEFAULT_MYSTERY_WIG.name}
+              fill
+              sizes="104px"
+              className="object-cover"
+            />
+          </div>
+          <div className="flex-1 text-center sm:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D4AF37] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+              <Gift className="h-3 w-3" />
+              Plus Auto-Included 3rd Wig · Worth $50
+            </span>
+            <h3 className="mt-2 font-serif text-2xl font-semibold text-white">
+              {DEFAULT_MYSTERY_WIG.name}
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-[#FAF6F0]/85">
+              Pick up to <strong>2 luxury crowns</strong> above — every seeding
+              box automatically includes our sealed <strong>$50 Mystery Wig</strong>{" "}
+              (need unboxing on camera to see the style!).
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-white/10 px-4 py-2 text-xs font-semibold text-[#F5DF98]">
+            <Lock className="h-3.5 w-3.5" />
+            Default Included
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

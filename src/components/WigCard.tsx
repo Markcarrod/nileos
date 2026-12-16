@@ -115,7 +115,7 @@ export function WigCard({ wig, isCampaignOpen = true }: WigCardProps) {
               onClick={() => setDrawerOpen(true)}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#C8A24A] bg-[#FAF6F0] px-5 py-3 text-sm font-semibold text-[#111111] transition hover:bg-[#F0E6D6]"
             >
-              Bag Full (Max {MAX_WIG_PICKS}) · Edit Bag
+              2/{MAX_WIG_PICKS} Luxury Picks Selected · Edit Box
             </button>
           ) : (
             <button
@@ -124,7 +124,7 @@ export function WigCard({ wig, isCampaignOpen = true }: WigCardProps) {
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#16654B] px-5 py-3 text-sm font-semibold text-[#FAF6F0] transition-colors hover:bg-[#1E7D5E]"
             >
               <Plus className="h-4 w-4 text-[#D4AF37]" />
-              Select Style Preference
+              Select Luxury Pick ({MAX_WIG_PICKS} Max)
             </button>
           )}
         </div>

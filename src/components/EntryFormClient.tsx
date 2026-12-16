@@ -11,18 +11,22 @@ import {
   Clock,
   Copy,
   Download,
+  Gift,
   KeyRound,
   Lock,
   Plus,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Truck,
   Video,
   X,
 } from "lucide-react";
 import { CaptchaWidget, type CaptchaState } from "./CaptchaWidget";
-import { MAX_WIG_PICKS, useGiveawayCart } from "./GiveawayCartProvider";
+import {
+  MAX_WIG_PICKS,
+  MYSTERY_UNBOX_ITEM,
+  useGiveawayCart,
+} from "./GiveawayCartProvider";
 import { downloadGiveawayReceiptPdf } from "@/lib/pdfReceipt";
 import type { Wig } from "@/lib/types";
 
@@ -496,7 +500,7 @@ export function EntryFormClient({
       <div className="overflow-hidden rounded-3xl border border-[#C8A24A]/45 bg-white shadow-sm">
         <div className="bg-[#16654B] px-6 py-8 text-[#FAF6F0] sm:px-10">
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
-            <Sparkles className="h-4 w-4" />
+            <Gift className="h-4 w-4" />
             Nile &amp; Quill Beauty · Official Campaign Brief
           </p>
           <h1 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
@@ -763,15 +767,15 @@ export function EntryFormClient({
               </h2>
             </div>
 
-            {/* Optional visual catalog selection helper */}
-            <div className="rounded-2xl border border-[#C8A24A]/35 bg-[#FAF6F0]/60 p-4">
+            {/* 3-Wig Box Selection: Pick 2 Luxury Wigs + 1 Default $50 Mystery Unbox Wig */}
+            <div className="rounded-2xl border border-[#C8A24A]/35 bg-[#FAF6F0]/60 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#16654B]">
-                    Catalog Inspiration Picks (Optional · {selectedWigs.length}/3)
+                    Your 3-Wig Seeding Box ({selectedWigs.length}/{MAX_WIG_PICKS} Luxury Picks + 1 Default $50 Wig)
                   </p>
                   <p className="text-xs text-[#111111]/65">
-                    Optionally tag up to 3 styles from our lookbook or describe your preferences below.
+                    Pick up to 2 luxury wigs from our catalog — your 3rd wig is our default $50 Mystery Unboxing unit!
                   </p>
                 </div>
                 <button
@@ -780,47 +784,75 @@ export function EntryFormClient({
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#16654B] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#16654B] hover:bg-[#16654B] hover:text-white"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  {selectedWigs.length > 0 ? "Edit Catalog Picks" : "Browse Lookbook Styles"}
+                  {selectedWigs.length > 0
+                    ? `Change Luxury Picks (${selectedWigs.length}/2)`
+                    : "Pick 2 Luxury Wigs"}
                 </button>
               </div>
 
-              {selectedWigs.length > 0 && (
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
-                  {selectedWigs.map((w) => (
-                    <div
-                      key={w.id}
-                      className="flex items-center gap-2.5 rounded-xl border border-[#C8A24A]/30 bg-white p-2"
-                    >
-                      <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-[#F0E6D6]">
-                        <Image
-                          src={w.image_url}
-                          alt={w.name}
-                          fill
-                          sizes="40px"
-                          unoptimized={w.image_url.startsWith("data:")}
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-[#111111]">
-                          {w.name}
-                        </p>
-                        <p className="truncate text-[10px] text-[#111111]/60">
-                          {w.length}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeWig(w.id)}
-                        aria-label={`Remove ${w.name}`}
-                        className="p-1 text-[#111111]/40 hover:text-red-700"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {selectedWigs.map((w, idx) => (
+                  <div
+                    key={w.id}
+                    className="flex items-center gap-2.5 rounded-xl border border-[#C8A24A]/35 bg-white p-2.5"
+                  >
+                    <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-[#F0E6D6]">
+                      <Image
+                        src={w.image_url}
+                        alt={w.name}
+                        fill
+                        sizes="40px"
+                        unoptimized={w.image_url.startsWith("data:")}
+                        className="object-cover"
+                      />
                     </div>
-                  ))}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-bold uppercase text-[#16654B]">
+                        Pick #{idx + 1} {w.price_worth ? `· ${w.price_worth}` : ""}
+                      </p>
+                      <p className="truncate text-xs font-semibold text-[#111111]">
+                        {w.name}
+                      </p>
+                      <p className="truncate text-[10px] text-[#111111]/60">
+                        {w.length}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeWig(w.id)}
+                      aria-label={`Remove ${w.name}`}
+                      className="p-1 text-[#111111]/40 hover:text-red-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+
+                {/* Always-Shown Default $50 Mystery Unboxing Wig */}
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#16654B]/40 bg-[#16654B]/10 p-2.5">
+                  <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg bg-[#16654B]">
+                    <Image
+                      src={MYSTERY_UNBOX_ITEM.image_url}
+                      alt={MYSTERY_UNBOX_ITEM.name}
+                      fill
+                      sizes="40px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-[#16654B]">
+                      <Lock className="h-2.5 w-2.5" />
+                      Default · Worth $50
+                    </p>
+                    <p className="truncate text-xs font-semibold text-[#111111]">
+                      Mystery $50 Wig
+                    </p>
+                    <p className="truncate text-[10px] text-[#111111]/70">
+                      Need Unboxing to See
+                    </p>
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
 
             <div>
@@ -1289,10 +1321,10 @@ export function EntryFormClient({
             <div className="flex items-center justify-between border-b border-[#C8A24A]/30 pb-4">
               <div>
                 <h3 className="font-serif text-2xl font-semibold text-[#111111]">
-                  Tag Up to 3 Lookbook Reference Styles
+                  Pick Up to 2 Luxury Wigs
                 </h3>
                 <p className="text-xs font-semibold text-[#16654B]">
-                  {selectedWigs.length} / {MAX_WIG_PICKS} Selected
+                  {selectedWigs.length} / {MAX_WIG_PICKS} Luxury Picks Selected (+ Default $50 Mystery Unboxing Wig Auto-Included)
                 </p>
               </div>
               <button
@@ -1337,6 +1369,7 @@ export function EntryFormClient({
                       </p>
                       <p className="truncate text-xs text-[#111111]/65">
                         {wig.length} · {wig.texture}
+                        {wig.price_worth ? ` · Worth ${wig.price_worth}` : ""}
                       </p>
                     </div>
                     {isSelected && <Check className="h-5 w-5 text-[#16654B]" />}

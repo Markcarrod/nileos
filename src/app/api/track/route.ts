@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { query } from "@/lib/db";
 import { ensureDatabaseReady, hasDatabaseConfigured } from "@/lib/bootstrap";
+import { DEFAULT_MYSTERY_WIG } from "@/lib/data";
 import {
   checkRateLimit,
   getClientIp,
@@ -157,9 +158,17 @@ export async function POST(request: Request) {
     ),
   ]);
 
-  const selectedWigs =
+  const mysteryUnboxEntry = {
+    name: DEFAULT_MYSTERY_WIG.name,
+    imageUrl: DEFAULT_MYSTERY_WIG.image_url,
+    length: "Worth $50",
+    texture: DEFAULT_MYSTERY_WIG.texture,
+    color: "Auto-Included Bonus",
+  };
+
+  const baseWigs =
     wigsRes.rows.length > 0
-      ? wigsRes.rows.map((w) => ({
+      ? wigsRes.rows.slice(0, 2).map((w) => ({
           name: w.name,
           imageUrl: w.image_url,
           length: w.length,
@@ -175,6 +184,8 @@ export async function POST(request: Request) {
             color: entry.wig_color,
           },
         ];
+
+  const selectedWigs = [...baseWigs, mysteryUnboxEntry];
 
   return NextResponse.json({
     entry: {

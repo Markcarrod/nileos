@@ -3,8 +3,8 @@ import { DEFAULT_WIGS } from "./data";
 import { hashPassword } from "./security";
 
 declare global {
-  var __nqDbBootstrappedV3: boolean | undefined;
-  var __nqDbBootstrapPromiseV3: Promise<void> | undefined;
+  var __nqDbBootstrappedV4: boolean | undefined;
+  var __nqDbBootstrapPromiseV4: Promise<void> | undefined;
 }
 
 const RETIRED_PLACEHOLDER_SLUGS = [
@@ -201,10 +201,10 @@ export function hasDatabaseConfigured(): boolean {
 
 export async function ensureDatabaseReady(): Promise<void> {
   if (!hasDatabaseConfigured()) return;
-  if (globalThis.__nqDbBootstrappedV3) return;
+  if (globalThis.__nqDbBootstrappedV4) return;
 
-  if (!globalThis.__nqDbBootstrapPromiseV3) {
-    globalThis.__nqDbBootstrapPromiseV3 = (async () => {
+  if (!globalThis.__nqDbBootstrapPromiseV4) {
+    globalThis.__nqDbBootstrapPromiseV4 = (async () => {
       await query(BOOTSTRAP_SQL);
 
       await query(
@@ -264,10 +264,10 @@ export async function ensureDatabaseReady(): Promise<void> {
         }
       }
 
-      // Populate initial price_worth only where still NULL
+      // Populate initial luxury price_worth on the 3 catalog wigs where NULL (or migrate initial $50 default on sort_order=3)
       await query(`UPDATE wigs SET price_worth = '$380' WHERE sort_order = 1 AND price_worth IS NULL`);
       await query(`UPDATE wigs SET price_worth = '$340' WHERE sort_order = 2 AND price_worth IS NULL`);
-      await query(`UPDATE wigs SET price_worth = '$50' WHERE sort_order = 3 AND price_worth IS NULL`);
+      await query(`UPDATE wigs SET price_worth = '$360' WHERE sort_order = 3 AND (price_worth IS NULL OR price_worth = '$50')`);
       await query(`UPDATE wigs SET price_worth = '$350' WHERE price_worth IS NULL`);
 
       const seedEmail = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
@@ -284,12 +284,12 @@ export async function ensureDatabaseReady(): Promise<void> {
         );
       }
 
-      globalThis.__nqDbBootstrappedV3 = true;
+      globalThis.__nqDbBootstrappedV4 = true;
     })().catch((err) => {
-      globalThis.__nqDbBootstrapPromiseV3 = undefined;
+      globalThis.__nqDbBootstrapPromiseV4 = undefined;
       throw err;
     });
   }
 
-  await globalThis.__nqDbBootstrapPromiseV3;
+  await globalThis.__nqDbBootstrapPromiseV4;
 }

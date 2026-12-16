@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withTransaction, query } from "@/lib/db";
 import { ensureDatabaseReady, hasDatabaseConfigured } from "@/lib/bootstrap";
-import { getCampaignSettings, getCampaignStatus } from "@/lib/data";
+import {
+  DEFAULT_MYSTERY_WIG,
+  getCampaignSettings,
+  getCampaignStatus,
+} from "@/lib/data";
 import {
   checkRateLimit,
   generateTrackingCode,
@@ -20,7 +24,10 @@ const entrySchema = z.object({
     .trim()
     .min(2, "A valid Reference Code is required to submit this form.")
     .max(64),
-  wigIds: z.array(z.coerce.number().int().positive()).max(3).optional(),
+  wigIds: z
+    .array(z.coerce.number().int().positive())
+    .max(2, "You can pick up to 2 luxury wigs (your 3rd $50 Mystery Wig is included automatically).")
+    .optional(),
 
   // Section 1: Creator Information
   fullName: z.string().trim().min(2, "Full Legal Name is required").max(140),
@@ -184,7 +191,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const uniqueWigIds = Array.from(new Set(data.wigIds || [])).slice(0, 3);
+  const uniqueWigIds = Array.from(new Set(data.wigIds || [])).slice(0, 2);
   const cityParts = data.cityState.split(",").map((s) => s.trim());
   const cityVal = cityParts[0] || data.cityState;
   const stateVal = cityParts.slice(1).join(", ") || data.cityState;
@@ -226,8 +233,8 @@ export async function POST(request: Request) {
 
   const wigNames =
     orderedWigs.length > 0
-      ? orderedWigs.map((w) => w.name)
-      : ["3-Wig Creator Seeding Package (2 Luxury + 1 $50 Unit)"];
+      ? [...orderedWigs.map((w) => w.name), DEFAULT_MYSTERY_WIG.name]
+      : ["2 Luxury Seeding Wigs", DEFAULT_MYSTERY_WIG.name];
 
   try {
     const result = await withTransaction(async (client) => {
