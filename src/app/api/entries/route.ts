@@ -104,7 +104,7 @@ const entrySchema = z.object({
 
 const COMPENSATION_LABELS: Record<"option_a" | "option_b", string> = {
   option_a:
-    "Option A: Keep the $50 wig + return the two $300–$400 wigs via free dispatch pickup.",
+    "Option A: Keep the $50 wig + return the two $500 wigs via free dispatch pickup.",
   option_b:
     "Option B: Return all 3 wigs via free dispatch pickup + receive $60 payment.",
 };

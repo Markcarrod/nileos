@@ -10,7 +10,7 @@ const wigUpdateSchema = z.object({
   length: z.string().trim().min(2).max(60),
   texture: z.string().trim().min(2).max(80),
   color: z.string().trim().min(2).max(80),
-  price_worth: z.string().trim().min(1, "Price / Worth is required").max(60).default("$350"),
+  price_worth: z.string().trim().min(1, "Price / Worth is required").max(60).default("$500"),
   lace_type: z.string().trim().min(2).max(100),
   image_url: z.string().trim().min(1).max(2_500_000),
   quantity_available: z.coerce.number().int().min(0).max(1000),

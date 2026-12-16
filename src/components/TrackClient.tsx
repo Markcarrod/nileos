@@ -286,7 +286,7 @@ export function TrackClient({
                       Approved.
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-[#FAF6F0]/90">
-                      Your 3-wig seeding box (two $300–$400 luxury units + one
+                      Your 3-wig seeding box (two $500 luxury units + one
                       $50 unit) has been approved for zero-cost dispatch. Review
                       your campaign deliverables and track your package below.
                     </p>
@@ -318,7 +318,7 @@ export function TrackClient({
                     </p>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#FAF6F0]/90">
                       {entry.adminNote ||
-                        "Showcase all 3 wigs in clear lighting (install/melt & styling look). Keep returnable $300–$400 units uncut/undyed in original packaging for free rider pickup within 48h of filming."}
+                        "Showcase all 3 wigs in clear lighting (install/melt & styling look). Keep returnable $500 units uncut/undyed in original packaging for free rider pickup within 48h of filming."}
                     </p>
                   </div>
                 </div>

@@ -73,11 +73,9 @@ export function EntryFormClient({
   const [deliveryWindow, setDeliveryWindow] = useState("");
 
   // Section 3: Wig Selection & Reward Preference
-  const [wigPreferences, setWigPreferences] = useState("");
   const [compensationOption, setCompensationOption] = useState<
     "option_a" | "option_b" | ""
   >("");
-  const [paymentDetails, setPaymentDetails] = useState("");
 
   // Section 4: Content Timeline & Usage
   const [canDeliver5Days, setCanDeliver5Days] = useState<
@@ -288,9 +286,7 @@ export function EntryFormClient({
           nearestLandmark,
           dispatchPhone,
           deliveryWindow,
-          wigPreferences,
           compensationOption,
-          paymentDetails: compensationOption === "option_b" ? paymentDetails : "",
           canDeliver5Days,
           earliestSubmissionDate,
           contentUsageRights,
@@ -519,7 +515,7 @@ export function EntryFormClient({
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-[#111111]/85">
               <strong>3 wigs shipped to your doorstep</strong> (2 luxury units
-              valued at $300–$400 each + 1 unit valued at $50).
+              valued at $500 each + 1 unit valued at $50).
             </p>
           </div>
 
@@ -745,13 +741,34 @@ export function EntryFormClient({
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#111111]/80">
                   Preferred Days / Time Window for Delivery &amp; Pickup (Optional)
                 </label>
-                <input
-                  type="text"
+                <select
                   value={deliveryWindow}
                   onChange={(e) => setDeliveryWindow(e.target.value)}
-                  placeholder="e.g. Weekdays 10am – 4pm"
                   className="mt-1.5 w-full rounded-xl border border-[#111111]/20 bg-[#FAF6F0]/40 px-4 py-3 text-sm outline-none focus:border-[#16654B]"
-                />
+                >
+                  <option value="">No preference (Any day / flexible)</option>
+                  <option value="Weekdays (Mon–Fri) · Morning (9am – 12pm)">
+                    Weekdays (Mon–Fri) · Morning (9am – 12pm)
+                  </option>
+                  <option value="Weekdays (Mon–Fri) · Afternoon (12pm – 4pm)">
+                    Weekdays (Mon–Fri) · Afternoon (12pm – 4pm)
+                  </option>
+                  <option value="Weekdays (Mon–Fri) · Evening (4pm – 7pm)">
+                    Weekdays (Mon–Fri) · Evening (4pm – 7pm)
+                  </option>
+                  <option value="Weekends (Sat–Sun) · Morning (10am – 1pm)">
+                    Weekends (Sat–Sun) · Morning (10am – 1pm)
+                  </option>
+                  <option value="Weekends (Sat–Sun) · Afternoon (1pm – 5pm)">
+                    Weekends (Sat–Sun) · Afternoon (1pm – 5pm)
+                  </option>
+                  <option value="Any Day · Morning (9am – 12pm)">
+                    Any Day · Morning (9am – 12pm)
+                  </option>
+                  <option value="Any Day · Afternoon (12pm – 5pm)">
+                    Any Day · Afternoon (12pm – 5pm)
+                  </option>
+                </select>
               </div>
             </div>
           </section>
@@ -856,23 +873,6 @@ export function EntryFormClient({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#111111]/80">
-                Wig Style, Texture, or Length Preferences (Optional)
-              </label>
-              <p className="mt-1 text-xs text-[#111111]/60">
-                Let us know your preferred lengths or textures, and we will match
-                them as closely as possible based on available stock.
-              </p>
-              <textarea
-                rows={3}
-                value={wigPreferences}
-                onChange={(e) => setWigPreferences(e.target.value)}
-                placeholder="e.g. Prefer 22–26 inch Bone Straight in #1B Jet Black and a 14-inch blunt bob..."
-                className="mt-2 w-full rounded-xl border border-[#111111]/20 bg-[#FAF6F0]/40 px-4 py-3 text-sm outline-none focus:border-[#16654B]"
-              />
-            </div>
-
-            <div>
               <span className="block text-xs font-semibold uppercase tracking-wider text-[#111111]/80">
                 Choose Your Compensation Option *
               </span>
@@ -894,7 +894,7 @@ export function EntryFormClient({
                   />
                   <span className="text-sm font-medium text-[#111111]">
                     <strong>Option A:</strong> Keep the $50 wig + return the two
-                    $300–$400 wigs via free dispatch pickup.
+                    $500 wigs via free dispatch pickup.
                   </span>
                 </label>
 
@@ -919,33 +919,6 @@ export function EntryFormClient({
                   </span>
                 </label>
               </div>
-            </div>
-
-            <div
-              className={`rounded-2xl border p-4 transition ${
-                compensationOption === "option_b"
-                  ? "border-[#C8A24A] bg-[#FAF6F0]"
-                  : "border-[#111111]/15 bg-[#FAF6F0]/25"
-              }`}
-            >
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#111111]/80">
-                Payment Details (Fill this out ONLY if you selected Option B)
-              </label>
-              <p className="mt-1 text-xs text-[#111111]/60">
-                Provide your Bank Name, Account Number, and Account Name (or
-                preferred payment method/handle).
-              </p>
-              <textarea
-                rows={2}
-                value={paymentDetails}
-                onChange={(e) => setPaymentDetails(e.target.value)}
-                placeholder={
-                  compensationOption === "option_b"
-                    ? "Bank Name · Account Number · Account Name"
-                    : "Leave blank if you selected Option A"
-                }
-                className="mt-2 w-full rounded-xl border border-[#111111]/20 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#16654B]"
-              />
             </div>
           </section>
 
@@ -1125,7 +1098,7 @@ export function EntryFormClient({
                 />
                 <span>
                   <strong>Care of Returnable Wigs:</strong> I will handle the
-                  returnable wigs ($300–$400 units) carefully during filming—no
+                  returnable wigs ($500 units) carefully during filming—no
                   cutting, dyeing, bleaching, or heavy glue damage—and return
                   them in their original packaging.
                 </span>

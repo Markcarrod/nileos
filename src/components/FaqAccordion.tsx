@@ -14,7 +14,7 @@ const FAQS = [
   },
   {
     q: "How does the 3-Wig Seeding Collaboration work?",
-    a: "Approved creators receive 3 wigs delivered to their doorstep at zero cost (2 luxury units valued at $300–$400 each + 1 unit valued at $50) to film 1 video showcasing all 3 wigs. You choose Option A (keep the $50 wig and return the 2 luxury units) or Option B (return all 3 wigs and receive $60 payment).",
+    a: "Approved creators receive 3 wigs delivered to their doorstep at zero cost (2 luxury units valued at $500 each + 1 unit valued at $50) to film 1 video showcasing all 3 wigs. You choose Option A (keep the $50 wig and return the 2 luxury units) or Option B (return all 3 wigs and receive $60 payment).",
   },
   {
     q: "Do creators pay anything for delivery or return pickup?",

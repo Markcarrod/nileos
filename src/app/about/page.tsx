@@ -34,7 +34,7 @@ export default function AboutPage() {
             </p>
             <p>
               Approved creators receive a curated <strong>3-wig seeding box</strong>{" "}
-              (two $300–$400 luxury units plus one $50 unit) delivered and
+              (two $500 luxury units plus one $50 unit) delivered and
               collected by our dedicated dispatch riders at zero shipping cost,
               with the choice to keep the $50 unit or receive a direct $60
               creator payout upon return pickup.

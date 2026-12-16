@@ -62,7 +62,7 @@ async function CampaignPortalSection() {
                 3-Wig Seeding Box
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#FAF6F0]/85">
-                Receive 2 luxury wigs ($300–$400 each) + 1 $50 unit delivered
+                Receive 2 luxury wigs ($500 each) + 1 $50 unit delivered
                 free to your doorstep to film 1 showcase video.
               </p>
             </div>

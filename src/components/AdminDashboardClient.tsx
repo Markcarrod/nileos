@@ -342,7 +342,7 @@ export function AdminDashboardClient({
             length: currentWigSnapshot.length,
             texture: currentWigSnapshot.texture,
             color: currentWigSnapshot.color,
-            price_worth: currentWigSnapshot.price_worth || "$350",
+            price_worth: currentWigSnapshot.price_worth || "$500",
             lace_type: currentWigSnapshot.lace_type,
             image_url: newUrl,
             quantity_available: currentWigSnapshot.quantity_available,
@@ -396,7 +396,7 @@ export function AdminDashboardClient({
             length: editingWig.length,
             texture: editingWig.texture,
             color: editingWig.color,
-            price_worth: editingWig.price_worth || "$350",
+            price_worth: editingWig.price_worth || "$500",
             lace_type: editingWig.lace_type,
             image_url: editingWig.image_url,
             quantity_available: editingWig.quantity_available,
@@ -829,7 +829,7 @@ export function AdminDashboardClient({
                   length: "20 inches",
                   texture: "Bone Straight",
                   color: "#1B Jet Black",
-                  price_worth: "$350",
+                  price_worth: "$500",
                   lace_type: "13x4 HD Transparent Lace",
                   image_url: "/images/wigs/nile-crown.jpg",
                   quantity_available: 5,
@@ -866,7 +866,7 @@ export function AdminDashboardClient({
                     {wig.name}
                   </h3>
                   <span className="shrink-0 rounded-full border border-[#C8A24A]/50 bg-[#FAF6F0] px-2.5 py-0.5 text-xs font-bold text-[#16654B]">
-                    Worth {wig.price_worth || "$350"}
+                    Worth {wig.price_worth || "$500"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[#111111]/65">
@@ -1344,7 +1344,7 @@ export function AdminDashboardClient({
                         price_worth: e.target.value,
                       })
                     }
-                    placeholder="e.g. $380 or $50"
+                    placeholder="e.g. $500 or $50"
                     className="mt-1 w-full rounded-xl border border-[#111111]/20 px-3 py-2 text-sm"
                   />
                 </div>

@@ -45,7 +45,7 @@ async function main() {
         wig.length,
         wig.texture,
         wig.color,
-        wig.price_worth || "$350",
+        wig.price_worth || "$500",
         wig.lace_type,
         wig.image_url,
         wig.quantity_available,

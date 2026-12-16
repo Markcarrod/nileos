@@ -32,7 +32,7 @@ export default function TermsPage() {
               </h2>
               <p className="mt-1">
                 Approved creators receive 3 wigs (2 luxury units valued at
-                $300–$400 each + 1 unit valued at $50) and agree to film and
+                $500 each + 1 unit valued at $50) and agree to film and
                 submit 1 video showcasing all 3 wigs according to the campaign
                 brief.
               </p>

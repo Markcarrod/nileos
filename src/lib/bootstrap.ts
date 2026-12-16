@@ -3,8 +3,8 @@ import { DEFAULT_WIGS } from "./data";
 import { hashPassword } from "./security";
 
 declare global {
-  var __nqDbBootstrappedV4: boolean | undefined;
-  var __nqDbBootstrapPromiseV4: Promise<void> | undefined;
+  var __nqDbBootstrappedV5: boolean | undefined;
+  var __nqDbBootstrapPromiseV5: Promise<void> | undefined;
 }
 
 const RETIRED_PLACEHOLDER_SLUGS = [
@@ -201,10 +201,10 @@ export function hasDatabaseConfigured(): boolean {
 
 export async function ensureDatabaseReady(): Promise<void> {
   if (!hasDatabaseConfigured()) return;
-  if (globalThis.__nqDbBootstrappedV4) return;
+  if (globalThis.__nqDbBootstrappedV5) return;
 
-  if (!globalThis.__nqDbBootstrapPromiseV4) {
-    globalThis.__nqDbBootstrapPromiseV4 = (async () => {
+  if (!globalThis.__nqDbBootstrapPromiseV5) {
+    globalThis.__nqDbBootstrapPromiseV5 = (async () => {
       await query(BOOTSTRAP_SQL);
 
       await query(
@@ -253,7 +253,7 @@ export async function ensureDatabaseReady(): Promise<void> {
               wig.length,
               wig.texture,
               wig.color,
-              wig.price_worth || "$350",
+              wig.price_worth || "$500",
               wig.lace_type,
               wig.image_url,
               wig.quantity_available,
@@ -264,11 +264,14 @@ export async function ensureDatabaseReady(): Promise<void> {
         }
       }
 
-      // Populate initial luxury price_worth on the 3 catalog wigs where NULL (or migrate initial $50 default on sort_order=3)
-      await query(`UPDATE wigs SET price_worth = '$380' WHERE sort_order = 1 AND price_worth IS NULL`);
-      await query(`UPDATE wigs SET price_worth = '$340' WHERE sort_order = 2 AND price_worth IS NULL`);
-      await query(`UPDATE wigs SET price_worth = '$360' WHERE sort_order = 3 AND (price_worth IS NULL OR price_worth = '$50')`);
-      await query(`UPDATE wigs SET price_worth = '$350' WHERE price_worth IS NULL`);
+      // Populate $500 luxury price_worth on the 3 catalog wigs where NULL or still on earlier default prices
+      await query(
+        `UPDATE wigs
+         SET price_worth = '$500'
+         WHERE sort_order IN (1, 2, 3)
+           AND (price_worth IS NULL OR price_worth IN ('$380', '$340', '$360', '$350', '$50'))`
+      );
+      await query(`UPDATE wigs SET price_worth = '$500' WHERE price_worth IS NULL`);
 
       const seedEmail = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
       const seedPassword = process.env.ADMIN_SEED_PASSWORD;
@@ -284,12 +287,12 @@ export async function ensureDatabaseReady(): Promise<void> {
         );
       }
 
-      globalThis.__nqDbBootstrappedV4 = true;
+      globalThis.__nqDbBootstrappedV5 = true;
     })().catch((err) => {
-      globalThis.__nqDbBootstrapPromiseV4 = undefined;
+      globalThis.__nqDbBootstrapPromiseV5 = undefined;
       throw err;
     });
   }
 
-  await globalThis.__nqDbBootstrapPromiseV4;
+  await globalThis.__nqDbBootstrapPromiseV5;
 }
