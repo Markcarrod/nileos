@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6F1E7"/>
+      <stop offset="100%" stop-color="#E4D4B7"/>
+    </linearGradient>
+    <linearGradient id="hairGrad" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#1D120D"/>
+      <stop offset="55%" stop-color="#4A2E20"/>
+      <stop offset="100%" stop-color="#1D120D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#C8A24A" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#C8A24A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bgGrad)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <circle cx="400" cy="400" r="310" fill="none" stroke="#0B3B2E" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="400" cy="400" r="295" fill="none" stroke="#0B3B2E" stroke-width="0.6" stroke-dasharray="4 8" stroke-opacity="0.45"/>
+  <path d="M140,170 L144,182 L156,186 L144,190 L140,202 L136,190 L124,186 L136,182 Z" fill="#C8A24A" fill-opacity="0.55"/>
+  <path d="M660,220 L663,229 L672,232 L663,235 L660,244 L657,235 L648,232 L657,229 Z" fill="#0B3B2E" fill-opacity="0.45"/>
+  <path d="M635,740 L638,749 L647,752 L638,755 L635,764 L632,755 L623,752 L632,749 Z" fill="#C8A24A" fill-opacity="0.5"/>
+  <path d="M362,480 L362,565 C362,585 265,615 245,690 L555,690 C535,615 438,585 438,565 L438,480 Z" fill="#D4B094" fill-opacity="0.35"/>
+  
+      <path d="M225,335 C225,175 300,118 400,118 C500,118 575,175 575,335 L602,775 C555,795 500,790 470,765 L465,390 C465,302 438,255 400,255 C362,255 335,302 335,390 L330,765 C300,790 245,795 198,775 Z" fill="url(#hairGrad)"/>
+      <path d="M275,260 C260,440 245,600 230,750" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.14" fill="none"/>
+      <path d="M525,260 C540,440 555,600 570,750" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.14" fill="none"/>
+    
+  <rect x="28" y="28" width="744" height="944" fill="none" stroke="#0B3B2E" stroke-width="1" stroke-opacity="0.35"/>
+  <text x="400" y="885" text-anchor="middle" font-family="Georgia, serif" font-size="28" letter-spacing="6" fill="#111111" font-weight="600">CLEOPATRA VELVET</text>
+  <text x="400" y="920" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" letter-spacing="3" fill="#0B3B2E" font-weight="600">22" BODY WAVE · #2 ESPRESSO</text>
+</svg>
