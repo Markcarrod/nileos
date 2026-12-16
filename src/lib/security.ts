@@ -111,7 +111,7 @@ export function generateTrackingCode(): string {
   return `NQ-COLLAB-${suffix}`;
 }
 
-// --- Server-Side Challenge & Turnstile CAPTCHA ---
+// --- Server-Side Challenge & Google reCAPTCHA v2 ---
 
 export interface ChallengePair {
   question: string;
@@ -140,24 +140,26 @@ export function createCaptchaChallenge(): ChallengePair {
 
 export async function verifyCaptchaInput(params: {
   turnstileToken?: string | null;
+  recaptchaToken?: string | null;
   challengeToken?: string | null;
   challengeAnswer?: string | null;
   remoteIp?: string | null;
 }): Promise<{ ok: boolean; error?: string }> {
-  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY;
+  const token = params.recaptchaToken || params.turnstileToken;
 
-  if (turnstileSecret) {
-    if (!params.turnstileToken) {
-      return { ok: false, error: "Please complete the security verification." };
+  if (recaptchaSecret) {
+    if (!token) {
+      return { ok: false, error: "Please complete the reCAPTCHA verification." };
     }
     try {
       const form = new URLSearchParams();
-      form.set("secret", turnstileSecret);
-      form.set("response", params.turnstileToken);
+      form.set("secret", recaptchaSecret);
+      form.set("response", token);
       if (params.remoteIp) form.set("remoteip", params.remoteIp);
 
       const res = await fetch(
-        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        "https://www.google.com/recaptcha/api/siteverify",
         {
           method: "POST",
           body: form,
@@ -165,11 +167,11 @@ export async function verifyCaptchaInput(params: {
       );
       const data = (await res.json()) as { success?: boolean };
       if (!data.success) {
-        return { ok: false, error: "Security verification failed. Please try again." };
+        return { ok: false, error: "reCAPTCHA verification failed. Please try again." };
       }
       return { ok: true };
     } catch {
-      return { ok: false, error: "Unable to verify security check. Please retry." };
+      return { ok: false, error: "Unable to verify reCAPTCHA. Please retry." };
     }
   }
 

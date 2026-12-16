@@ -16,44 +16,45 @@ interface CaptchaWidgetProps {
 
 declare global {
   interface Window {
-    turnstile?: {
+    grecaptcha?: {
+      ready: (cb: () => void) => void;
       render: (
         el: HTMLElement,
         opts: {
           sitekey: string;
-          theme?: "light" | "dark" | "auto";
+          theme?: "light" | "dark";
           callback: (token: string) => void;
           "expired-callback": () => void;
           "error-callback"?: () => void;
         }
-      ) => string;
-      reset: (widgetId: string) => void;
+      ) => number;
+      reset: (widgetId?: number) => void;
     };
   }
 }
 
 export function CaptchaWidget({ onChange, refreshSignal = 0 }: CaptchaWidgetProps) {
-  const [mode, setMode] = useState<"loading" | "turnstile" | "challenge">("loading");
+  const [mode, setMode] = useState<"loading" | "recaptcha" | "challenge">("loading");
   const [siteKey, setSiteKey] = useState<string>("");
   const [question, setQuestion] = useState<string>("");
   const [challengeToken, setChallengeToken] = useState<string>("");
   const [answer, setAnswer] = useState<string>("");
-  const turnstileRef = useRef<HTMLDivElement | null>(null);
-  const widgetIdRef = useRef<string | null>(null);
+  const recaptchaRef = useRef<HTMLDivElement | null>(null);
+  const widgetIdRef = useRef<number | null>(null);
 
   const loadChallenge = useCallback(async () => {
     try {
       const res = await fetch("/api/captcha", { cache: "no-store" });
       const data = (await res.json()) as {
-        mode: "turnstile" | "challenge";
+        mode: "recaptcha" | "challenge";
         siteKey?: string;
         question?: string;
         token?: string;
       };
       setAnswer("");
-      if (data.mode === "turnstile" && data.siteKey) {
+      if (data.mode === "recaptcha" && data.siteKey) {
         setSiteKey(data.siteKey);
-        setMode("turnstile");
+        setMode("recaptcha");
         onChange({ turnstileToken: null, challengeToken: null, challengeAnswer: "" });
       } else {
         setQuestion(data.question || "What is 3 + 4?");
@@ -76,16 +77,16 @@ export function CaptchaWidget({ onChange, refreshSignal = 0 }: CaptchaWidgetProp
       .then((res) => res.json())
       .then(
         (data: {
-          mode: "turnstile" | "challenge";
+          mode: "recaptcha" | "challenge";
           siteKey?: string;
           question?: string;
           token?: string;
         }) => {
           if (!active) return;
           setAnswer("");
-          if (data.mode === "turnstile" && data.siteKey) {
+          if (data.mode === "recaptcha" && data.siteKey) {
             setSiteKey(data.siteKey);
-            setMode("turnstile");
+            setMode("recaptcha");
             onChange({
               turnstileToken: null,
               challengeToken: null,
@@ -112,44 +113,58 @@ export function CaptchaWidget({ onChange, refreshSignal = 0 }: CaptchaWidgetProp
   }, [onChange, refreshSignal]);
 
   useEffect(() => {
-    if (mode !== "turnstile" || !siteKey || !turnstileRef.current) return;
+    if (mode !== "recaptcha" || !siteKey || !recaptchaRef.current) return;
 
     const renderWidget = () => {
-      if (!window.turnstile || !turnstileRef.current) return;
-      if (widgetIdRef.current) {
-        window.turnstile.reset(widgetIdRef.current);
-        return;
-      }
-      widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
-        sitekey: siteKey,
-        theme: "light",
-        callback: (token) => {
-          onChange({
-            turnstileToken: token,
-            challengeToken: null,
-            challengeAnswer: "",
-          });
-        },
-        "expired-callback": () => {
-          onChange({ turnstileToken: null, challengeToken: null, challengeAnswer: "" });
-        },
-        "error-callback": () => {
-          onChange({ turnstileToken: null, challengeToken: null, challengeAnswer: "" });
-        },
+      if (!window.grecaptcha || !recaptchaRef.current) return;
+      window.grecaptcha.ready(() => {
+        if (!window.grecaptcha || !recaptchaRef.current) return;
+        if (widgetIdRef.current !== null) {
+          window.grecaptcha.reset(widgetIdRef.current);
+          return;
+        }
+        widgetIdRef.current = window.grecaptcha.render(recaptchaRef.current, {
+          sitekey: siteKey,
+          theme: "light",
+          callback: (token) => {
+            onChange({
+              turnstileToken: token,
+              challengeToken: null,
+              challengeAnswer: "",
+            });
+          },
+          "expired-callback": () => {
+            onChange({ turnstileToken: null, challengeToken: null, challengeAnswer: "" });
+          },
+          "error-callback": () => {
+            onChange({ turnstileToken: null, challengeToken: null, challengeAnswer: "" });
+          },
+        });
       });
     };
 
-    if (window.turnstile) {
+    if (window.grecaptcha) {
       renderWidget();
       return;
     }
 
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src^="https://www.google.com/recaptcha/api.js"]'
+    );
+    if (existingScript) {
+      existingScript.addEventListener("load", renderWidget);
+      return () => {
+        existingScript.removeEventListener("load", renderWidget);
+      };
+    }
+
     const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.src = "https://www.google.com/recaptcha/api.js?render=explicit";
     script.async = true;
+    script.defer = true;
     script.onload = renderWidget;
     document.head.appendChild(script);
-  }, [mode, siteKey, onChange]);
+  }, [mode, siteKey, onChange, refreshSignal]);
 
   return (
     <div className="rounded-xl border border-[#C8A24A]/35 bg-[#FAF6F0] p-4">
@@ -174,7 +189,7 @@ export function CaptchaWidget({ onChange, refreshSignal = 0 }: CaptchaWidgetProp
         <p className="mt-2 text-xs text-[#111111]/60">Loading verification…</p>
       )}
 
-      {mode === "turnstile" && <div ref={turnstileRef} className="mt-3" />}
+      {mode === "recaptcha" && <div ref={recaptchaRef} className="mt-3" />}
 
       {mode === "challenge" && (
         <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">

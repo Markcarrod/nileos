@@ -31,7 +31,7 @@ const entrySchema = z.object({
 
   // Section 1: Creator Information
   fullName: z.string().trim().min(2, "Full Legal Name is required").max(140),
-  creatorName: z.string().trim().min(2, "Creator / Brand Name is required").max(140),
+  creatorName: z.string().trim().max(140).optional().or(z.literal("")),
   email: z.string().trim().email("Valid Email Address is required").max(180),
   phone: z
     .string()
